@@ -1,1 +1,5 @@
-BOOK.md
+00-frontmatter.md
+01-apple-fm.md
+02-gemini.md
+09-bayes.md
+18-license.md

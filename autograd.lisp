@@ -34,14 +34,23 @@
                   (if (> (val-data out) 0.0) (val-grad out) 0.0))))
     out))
 
-(defun backward (root)
+(defun topo-sort (root)
+  "Every node reachable from ROOT, ROOT first, each node before its
+parents (reverse topological order)."
   (let ((topo nil) (visited (make-hash-table :test 'eq)))
     (labels ((build (v)
                (unless (gethash v visited)
-                  (setf (gethash v visited) t)
-                  (dolist (p (val-prev v)) (build p))
-                  (push v topo))))
+                 (setf (gethash v visited) t)
+                 (dolist (p (val-prev v)) (build p))
+                 (push v topo))))
       (build root))
+    topo))
+
+(defun zero-grad (root)
+  (dolist (v (topo-sort root)) (setf (val-grad v) 0.0)))
+
+(defun backward (root)
+  (let ((topo (topo-sort root)))
     (setf (val-grad root) 1.0)
     (dolist (v topo)
       (when (val-backward v) (funcall (val-backward v))))))
@@ -61,4 +70,11 @@
   (format t "  de/dd = ~4,2f~%" (val-grad d))
   (format t "  de/dc = ~4,2f  (expected 1.0)~%" (val-grad c))
   (format t "  de/da = ~4,2f  (expected b = -3.0)~%" (val-grad a))
-  (format t "  de/db = ~4,2f  (expected a = 2.0)~%" (val-grad b)))
+  (format t "  de/db = ~4,2f  (expected a = 2.0)~%" (val-grad b))
+  (backward e)                          ; stale gradients compound...
+  (format t "Second (backward e), no reset: de/da = ~4,2f  (wrong)~%"
+          (val-grad a))
+  (zero-grad e)                         ; ...so reset between passes
+  (backward e)
+  (format t "After (zero-grad e) (backward e): de/da = ~4,2f~%"
+          (val-grad a)))

@@ -18,10 +18,15 @@
                 (return (nreverse res))))
 
 (defun split-sentences (text)
+  "Sentences end at . ! or ? followed by whitespace or the end of TEXT,
+so 3.14 and v1.2 do not split."
   (loop with len = (length text) and start = 0 and res = nil
         for i from 0 below len
         for ch = (char text i)
-        when (member ch '(#\. #\! #\?))
+        when (and (member ch '(#\. #\! #\?))
+                  (or (= (1+ i) len)
+                      (member (char text (1+ i))
+                              '(#\Space #\Tab #\Newline #\Return))))
           do (let ((s (string-trim '(#\Space #\Tab #\Newline #\Return)
                                    (subseq text start (1+ i)))))
                (when (> (length s) 0) (push s res))
@@ -34,14 +39,15 @@
 
 (defun summarize (text &optional (n 2))
   (let* ((sentences (split-sentences text))
+         (word-lists (mapcar #'words sentences)) ; tokenize once
          (freqs (make-hash-table :test 'equal)))
-    (dolist (s sentences)
-      (dolist (w (words s))
+    (dolist (ws word-lists)
+      (dolist (w ws)
         (unless (member w *stop-words* :test #'string=)
           (incf (gethash w freqs 0)))))
     (let ((scored
             (loop for s in sentences for idx from 0
-                  for ws = (words s)
+                  for ws in word-lists
                   for score = (if (null ws) 0.0
                                   (/ (loop for w in ws
                                            sum (gethash w freqs 0))

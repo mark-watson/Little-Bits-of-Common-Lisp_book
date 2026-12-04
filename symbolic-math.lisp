@@ -44,7 +44,7 @@
 
 (defun bound (b)                        ; rationals stay exact
   (case b
-    (:pi pi)
+    (:pi (float pi 1d0))
     (:e (exp 1d0))
     (t (if (rationalp b) b (float b 1d0)))))
 

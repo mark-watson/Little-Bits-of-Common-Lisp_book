@@ -1,5 +1,5 @@
 ;; sbcl --script apple-system-model.lisp (macOS Apple Foundation Model)
-(require :asdf)
+(require :uiop)
 
 (defun apple-fm (prompt)
   (string-trim '(#\Space #\Newline #\Return)

@@ -6,11 +6,14 @@
 ;;;; READ-RECENT-IMESSAGES also needs Full Disk Access; SAFARI-LOGIN
 ;;;; needs Safari > Develop > Allow JavaScript from Apple Events.
 ;;;; Keep credentials out of this file.
-(require :asdf)
+(require :uiop)
 
 (defun osascript (script)
+  "Run SCRIPT, passed on stdin so it (and any password in it) never
+appears in the process table."
   (multiple-value-bind (out err code)
-      (uiop:run-program (list "osascript" "-e" script)
+      (uiop:run-program (list "osascript")
+                        :input (make-string-input-stream script)
                         :output :string
                         :error-output :string
                         :ignore-error-status t)
@@ -71,8 +74,15 @@ end tell") :separator "|") :test #'string=))
                "m.handle_id = h.ROWID WHERE m.text IS NOT NULL "
                "ORDER BY m.date DESC LIMIT ~d;")
               limit)))
-    (uiop:run-program (list "sqlite3" "-json" db sql)
-                      :output :string)))
+    (multiple-value-bind (out err code)
+        (uiop:run-program (list "sqlite3" "-json" db sql)
+                          :output :string
+                          :error-output :string
+                          :ignore-error-status t)
+      (if (zerop code)
+          out
+          (error "sqlite3 (Full Disk Access?): ~a"
+                 (string-trim '(#\Space #\Newline) err))))))
 
 (defun safari-login (url user password
                      &key (user-id "username")

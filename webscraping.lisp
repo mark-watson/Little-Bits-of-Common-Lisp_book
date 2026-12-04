@@ -5,7 +5,8 @@
 (defun fetch (url)
   (plump:parse
    (uiop:run-program
-    (list "curl" "-fsL" "-A" "Mozilla/5.0" url) :output :string)))
+    (list "curl" "-fsL" "--max-time" "30" "-A" "Mozilla/5.0" url)
+    :output :string)))
 
 (defun text (node)
   "Text of NODE, skipping boilerplate; block tags become newlines."

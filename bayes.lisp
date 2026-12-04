@@ -15,6 +15,7 @@
            dist)))
 
 (defun map-hypothesis (dist)
+  (when (null dist) (error "MAP of an empty distribution"))
   (reduce (lambda (a b) (if (> (cdr a) (cdr b)) a b)) dist))
 
 ;; Demo: Medical screening base-rate fallacy

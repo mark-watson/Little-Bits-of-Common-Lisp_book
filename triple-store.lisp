@@ -12,6 +12,8 @@
 
 (defun match-triple (pat triple env)
   "ENV extended so that PAT matches TRIPLE, or :FAIL."
+  (when (/= (length pat) (length triple))
+    (return-from match-triple :fail))
   (loop for p in pat for x in triple
         do (cond ((var-p p)
                   (let ((b (assoc p env)))
@@ -21,7 +23,8 @@
         finally (return env)))
 
 (defun query-triples (patterns &optional (store *store*) (envs '(())))
-  (if (null patterns) envs
+  (if (null patterns)
+      (remove-duplicates envs :test #'equal) ; duplicate triples in STORE
       (query-triples
        (cdr patterns) store
        (loop for env in envs

@@ -13,10 +13,14 @@
                        (com.inuoe.jzon:stringify prompt)))
          (j (com.inuoe.jzon:parse
              (uiop:run-program
-              (list "curl" "-s" url
+              ;; -K - reads curl options from stdin, keeping the key
+              ;; out of the process table (ps)
+              (list "curl" "-s" "--max-time" "60" "-K" "-" url
                     "-H" "Content-Type: application/json"
-                    "-H" (format nil "x-goog-api-key: ~a" key)
                     "-d" body)
+              :input (make-string-input-stream
+                      (format nil "header = \"x-goog-api-key: ~a\"~%"
+                              key))
               :output :string)))
          (candidates (gethash "candidates" j)))
     (unless candidates

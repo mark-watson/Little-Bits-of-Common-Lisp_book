@@ -40,6 +40,8 @@
      "JS-rendered page via Lightpanda")
     ("(links html)"
      "href strings in an HTML string")
+    ("(decode-amp string)"
+     "replace &amp; with &")
     ("webscraping.lisp")
     ("(fetch url)"
      "fetch and parse a page (plump DOM)")
@@ -58,7 +60,7 @@
      "Exa search -> (title url text)")
     ("(bsearch \"query\" [n])"
      "Brave search -> (title url text)")
-    ("(curl-json &rest curl-args)"
+    ("(curl-json header &rest curl-args)"
      "run curl, parse JSON reply")
     ("(results items text-key)"
      "hits -> (title url text) lists")
@@ -129,6 +131,10 @@
      "autograd scalar math operations")
     ("(backward root)"
      "reverse-mode automatic differentiation backprop")
+    ("(zero-grad root)"
+     "reset every gradient in the graph to 0.0")
+    ("(topo-sort root)"
+     "graph nodes, root first (reverse topological order)")
     ("bm25.lisp")
     ("(tokenize text)"
      "extract alphanumeric lowercase tokens")
