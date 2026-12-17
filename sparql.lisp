@@ -5,7 +5,7 @@
 (defun sparql (endpoint query)
   "Returns a list of rows, each row an alist of (variable . value),
 with variables in SELECT order. Unbound variables are omitted."
-  (let* ((cmd (list "curl" "-s" "--max-time" "30" "-G" endpoint
+  (let* ((cmd (list "curl" "-s" "--max-time" "60" "-G" endpoint
                     "-H" "Accept: application/sparql-results+json"
                     "-A" "sparql.lisp/1.0 (Common Lisp example)"
                     "--data-urlencode"
@@ -19,7 +19,7 @@ with variables in SELECT order. Unbound variables are omitted."
     (unless results
       (error "SPARQL: ~a"
              (or (and (hash-table-p json) (gethash "message" json))
-                 "no results in reply")))
+               "no results in reply")))
     (let ((vars (gethash "vars" (gethash "head" json))))
       (map 'list
            (lambda (row)
